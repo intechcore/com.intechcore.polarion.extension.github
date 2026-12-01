@@ -4,6 +4,7 @@ import ch.sbb.polarion.extension.generic.context.CurrentContextConfig;
 import ch.sbb.polarion.extension.generic.context.CurrentContextExtension;
 import ch.sbb.polarion.extension.generic.rest.controller.settings.NamedSettingsInternalController;
 import ch.sbb.polarion.extension.generic.rest.model.ErrorEntity;
+import ch.sbb.polarion.extension.generic.settings.GenericNamedSettings;
 import ch.sbb.polarion.extension.generic.settings.NamedSettingsRegistry;
 import ch.sbb.polarion.extension.generic.util.ScopeUtils;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -38,6 +39,7 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.Iterator;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -82,8 +84,8 @@ class ImportIntegrationTest {
         repositorySettings = new RepositorySettings(new InMemorySettingsService());
         hiddenItems = new HiddenItems(new InMemorySettingsService());
         userMapping = new UserMapping(new InMemorySettingsService());
-        NamedSettingsRegistry.INSTANCE.getAll().removeIf(settings -> RepositorySettings.FEATURE_NAME.equals(settings.getFeatureName()));
-        NamedSettingsRegistry.INSTANCE.register(List.of(repositorySettings));
+        // replaceAll() swaps in this test's instance even when another test left an equal one behind
+        replaceRegisteredSettings(RepositorySettings.FEATURE_NAME, repositorySettings);
         settingsEndpoint = new NamedSettingsInternalController(polarion.polarionService);
 
         importService = new ImportService(polarion.polarionService, new GithubClient(github.url()), new WriteTransaction() {
@@ -97,7 +99,7 @@ class ImportIntegrationTest {
 
     @AfterEach
     void tearDown() {
-        NamedSettingsRegistry.INSTANCE.getAll().remove(repositorySettings);
+        replaceRegisteredSettings(RepositorySettings.FEATURE_NAME, null);
         scopeUtils.close();
         github.close();
     }
@@ -458,5 +460,19 @@ class ImportIntegrationTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageStartingWith("The title template for issues writes {shortName} in the earlier form");
         assertThat(settingsEndpoint.readSettingNames(RepositorySettings.FEATURE_NAME, SCOPE)).isEmpty();
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void replaceRegisteredSettings(String featureName, GenericNamedSettings<?> replacement) {
+        List<GenericNamedSettings<?>> kept = new ArrayList<>();
+        for (GenericNamedSettings settings : NamedSettingsRegistry.INSTANCE.getAll()) {
+            if (!featureName.equals(settings.getFeatureName())) {
+                kept.add(settings);
+            }
+        }
+        if (replacement != null) {
+            kept.add(replacement);
+        }
+        NamedSettingsRegistry.INSTANCE.replaceAll(kept);
     }
 }
