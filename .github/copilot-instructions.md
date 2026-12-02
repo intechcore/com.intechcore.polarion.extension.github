@@ -34,8 +34,8 @@ Be direct and concise. No preamble, no praise. One idea per sentence. Never use 
 
 - Build-log noise counts as an error here. The filters in `ui/.npmrc` and `vite.config.js` must
   stay narrow.
-- Each suite has its own skip flag: `-DskipTests` for Java, `-DskipJsTests` for the UI unit tests,
-  `-DskipE2eTests` for Playwright.
+- Each suite has its own skip flag: `-DskipTests` for Java, `-Dui.tests.skip` for the UI unit tests,
+  `-Dui.tests.e2e.skip` for Playwright.
 
 ## Workflows, `.github/workflows/**`
 

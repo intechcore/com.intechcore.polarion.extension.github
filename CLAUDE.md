@@ -33,11 +33,11 @@ mvn clean install -P local-install-into-polarion   # needs POLARION_HOME, then r
   build of its own.
 - **Tests** run on `mvn test`/`package`: Java via surefire (JUnit 5 + AssertJ + Mockito, inherited
   from the parent), and the frontend suite through the parent's test-phase execution.
-  `-DskipJsTests=true` skips only the JS tests. Frontend tests live in `ui/test/**` and run in
+  `-Dui.tests.skip=true` skips only the JS tests. Frontend tests live in `ui/test/**` and run in
   **Vitest browser mode** (a real Chromium via Playwright), with an istanbul **90%** gate on all
   four metrics, plus visual-regression references in `ui/test/expected/` (regenerate only with
   `npm run test:update:docker`). Playwright **e2e** (`ui/e2e/*.spec.js`, REST mocked via
-  `page.route`) also runs in the build; skip it with `-DskipE2eTests=true`.
+  `page.route`) also runs in the build; skip it with `-Dui.tests.e2e.skip=true`.
 
 UI dev loop (hot reload against a running Polarion):
 
