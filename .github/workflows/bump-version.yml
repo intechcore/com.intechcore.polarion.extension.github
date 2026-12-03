@@ -13,6 +13,7 @@ permissions:
 jobs:
   bump-and-release:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
@@ -140,5 +141,5 @@ jobs:
             echo "Releasing \`$NEW_VERSION\` from development version \`$CURRENT-SNAPSHOT\` of \`$BRANCH\`."
             echo ""
             echo "The [release workflow](../../actions/workflows/release.yml) now builds the"
-            echo "tag and publishes the jars as GitHub release assets."
+            echo "tag, publishes it to Maven Central and attaches the jars to the GitHub release."
           } >> "$GITHUB_STEP_SUMMARY"
