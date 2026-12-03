@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- **Breaking:** the extension requires Polarion 2612. It builds on
+  `ch.sbb.polarion.extension.generic` 17.0.0. Polarion 2606 gets fixes in the 0.4.x releases.
+
 ## [0.4.0] - 2026-10-23
 
 ### Added
