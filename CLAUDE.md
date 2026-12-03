@@ -55,16 +55,24 @@ GitHub Actions runs four workflows, the same as in the timesheet repository.
 - `ci.yml`: `lint` (actionlint, zizmor), `build` (`mvn -s .mvn/settings.xml clean verify`, the
   `docs/openapi.json` check, SonarCloud), `pre-commit`, `conventional-commits`.
 - `scorecard.yml`: OpenSSF Scorecard, weekly and on every push to `main`.
-- `bump-version.yml`: dispatched by hand with `patch`, `minor` or `major`. It sets the release
-  version, cuts the `CHANGELOG.md` section, commits, tags `v<version>` and pushes with `PAT_TOKEN`.
+- `bump-version.yml`: dispatched by hand with `patch`, `minor` or `major`, on `main` or on a
+  `release-v<major>` branch, and releases that branch. A release branch refuses `major`. It sets the release
+  version, cuts the `CHANGELOG.md` section, commits, tags `v<version>` and pushes both to the branch with `PAT_TOKEN`.
 - `release.yml`: runs on a `v*` tag. It publishes to Maven Central under
   `com.intechcore.polarion.extensions`, deploying with Maven 3.9.16 (under Maven 3.10,
   central-publishing-maven-plugin 0.11.0 bundles `maven-metadata-local.xml` and Central rejects the
   bundle), attests the files, creates the GitHub release in one call,
-  and returns `main` to the next `-SNAPSHOT`.
+  and returns the branch of the tag to the next `-SNAPSHOT`. Only a release of `main` becomes the
+  latest GitHub release.
 
 The Polarion artifacts come from the Intechcore Nexus through the secrets `NEXUS_URL`,
 `NEXUS_USERNAME` and `NEXUS_PASSWORD`.
+
+**Release branches.** `main` builds against the current Polarion version. `release-v<major>`
+carries the last major for the previous one: `release-v0` is Polarion 2606, cut from the commit
+before `feat!: build against Polarion 2612`. A fix for both goes to `main` first, then as a
+cherry-pick in a pull request to the release branch. The ruleset "Protect release branches"
+guards `release-v*` as the default branch is guarded. CI runs on pull requests to either.
 
 ## Architecture
 
