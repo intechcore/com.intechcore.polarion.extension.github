@@ -50,7 +50,8 @@ npx tsc --noEmit                     # type-check (vite build does NOT type-chec
 
 ## CI
 
-GitHub Actions runs four workflows, the same as in the timesheet repository.
+GitHub Actions runs four workflows, the same as in the timesheet repository. Every job has a
+timeout.
 
 - `ci.yml`: `lint` (actionlint, zizmor), `build` (`mvn -s .mvn/settings.xml clean verify`, the
   `docs/openapi.json` check, SonarCloud), `pre-commit`, `conventional-commits`.
@@ -59,9 +60,9 @@ GitHub Actions runs four workflows, the same as in the timesheet repository.
   `release-v<major>` branch, and releases that branch. A release branch refuses `major`. It sets the release
   version, cuts the `CHANGELOG.md` section, commits, tags `v<version>` and pushes both to the branch with `PAT_TOKEN`.
 - `release.yml`: runs on a `v*` tag. It publishes to Maven Central under
-  `com.intechcore.polarion.extensions`, deploying with Maven 3.9.16 (under Maven 3.10,
-  central-publishing-maven-plugin 0.11.0 bundles `maven-metadata-local.xml` and Central rejects the
-  bundle), attests the files, creates the GitHub release in one call,
+  `com.intechcore.polarion.extensions` with the Maven of the runner: central-publishing-maven-plugin
+  0.12.0 builds a clean bundle under Maven 3.10 as well. It attests the files, creates the GitHub
+  release in one call,
   and returns the branch of the tag to the next `-SNAPSHOT`. Only a release of `main` becomes the
   latest GitHub release.
 
