@@ -65,6 +65,10 @@ timeout.
   release in one call,
   and returns the branch of the tag to the next `-SNAPSHOT`. Only a release of `main` becomes the
   latest GitHub release.
+- The `central-publishing` profile publishes a flattened pom (flatten-maven-plugin, mode `ossrh`).
+  Central refuses a pom whose parent it cannot resolve, and generic 17 lives in JFrog only. The
+  profile returns once Central has validated the bundle (`waitUntil=validated`), so a slow
+  publication does not time out the release job.
 
 The Polarion artifacts come from the Intechcore Nexus through the secrets `NEXUS_URL`,
 `NEXUS_USERNAME` and `NEXUS_PASSWORD`.
